@@ -303,6 +303,9 @@ jobs:
             cp ./susfs4ksu/kernel_patches/fs/* ./common/fs/
             cp ./susfs4ksu/kernel_patches/include/linux/* ./common/include/linux/
             cd ./common
+            # susfs4oki 2ea91d1 (2026-11-17) 为适配 2025-06 baseline 把 show_smap hunk 的上下文改回了 vma_pages，
+            # 本仓库用的 android16-6.12-2026-03 (6.12.69) 是 vma_data_pages，上下文不匹配时 -F 3 会把该 hunk 盲插进 __show_smap 导致编译失败
+            sed -i 's/^ \tif (!vma_pages(vma))$/ \tif (!vma_data_pages(vma))/' 50_add_susfs_in_gki-${{ env.ANDROID_VERSION }}-${{ env.KERNEL_VERSION }}.patch
             patch -p1 -F 3 < 50_add_susfs_in_gki-${{ env.ANDROID_VERSION }}-${{ env.KERNEL_VERSION }}.patch || true
             cd ..
           else
